@@ -1,0 +1,1680 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#0F1B4D">
+<title>صور وكلمات - خمن الاسم من الصور</title>
+<style>
+:root {
+  --bg: #0F1B4D;
+  --card: #1E2F6F;
+  --border: #2E4080;
+  --gold: #FFD700;
+  --text: #fff;
+  --sub: #8BA3D4;
+  --danger: #F44336;
+  --success: #4CAF50;
+  --info: #2196F3;
+  --warning: #FF9800;
+}
+
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{
+  background:var(--bg);color:var(--text);
+  font-family:'Segoe UI',Tahoma,Arial,sans-serif;
+  min-height:100vh;direction:rtl;overflow-x:hidden;
+  user-select:none;-webkit-user-select:none;
+}
+
+.screen{display:none;min-height:100vh;padding:16px;padding-bottom:30px}
+.screen.active{display:flex;flex-direction:column}
+
+/* شريط علوي */
+.top-bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;gap:10px}
+.icon-btn{
+  background:var(--card);border:none;border-radius:12px;
+  padding:10px 14px;color:var(--text);font-size:20px;cursor:pointer;
+  transition:all 0.2s;
+}
+.icon-btn:active{transform:scale(0.95);background:#2a3a7a}
+
+/* زر الكود السري - أحمر */
+.secret-btn{
+  background:linear-gradient(135deg,#F44336,#B71C1C);border:2px solid #FF5252;
+  border-radius:12px;padding:10px 16px;color:#fff;font-size:14px;
+  font-weight:800;cursor:pointer;animation:glowRed 2s infinite;
+  white-space:nowrap;
+}
+@keyframes glowRed{
+  0%,100%{box-shadow:0 0 10px rgba(244,67,54,0.5)}
+  50%{box-shadow:0 0 20px rgba(244,67,54,0.8)}
+}
+.secret-btn:active{transform:scale(0.95)}
+
+.coins-box{
+  background:var(--card);border-radius:20px;padding:8px 16px;
+  display:flex;align-items:center;gap:6px;font-weight:800;
+  font-size:16px;color:var(--gold);white-space:nowrap;
+}
+
+/* عنوان */
+.title-box{text-align:center;margin:16px 0}
+.title-box h1{
+  font-size:32px;font-weight:900;letter-spacing:1px;
+  background:linear-gradient(135deg,#FFD700,#FFA000);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+.title-box p{color:var(--sub);margin-top:6px;font-size:14px}
+
+/* إحصائيات */
+.stats-row{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+.stat-card{
+  flex:1;min-width:70px;background:var(--card);border-radius:16px;
+  padding:12px 8px;text-align:center;
+}
+.stat-icon{font-size:24px;display:block;margin-bottom:4px}
+.stat-val{font-size:18px;font-weight:800;color:var(--gold);display:block}
+.stat-lbl{font-size:10px;color:var(--sub);margin-top:2px}
+
+/* شريط التقدم */
+.progress-box{
+  background:var(--card);border-radius:16px;padding:16px;margin-bottom:16px;
+}
+.progress-hdr{display:flex;justify-content:space-between;margin-bottom:8px}
+.progress-hdr span{font-weight:700;font-size:14px}
+.progress-pct{color:var(--gold)!important}
+.progress-bg{height:10px;background:var(--bg);border-radius:5px;overflow:hidden}
+.progress-fill{
+  height:100%;background:linear-gradient(90deg,#4CAF50,#8BC34A);
+  border-radius:5px;transition:width 0.5s;
+}
+.progress-sub{color:var(--sub);font-size:12px;margin-top:8px;text-align:center}
+
+/* أزرار اللعب */
+.play-btn{
+  background:linear-gradient(135deg,#FFD700,#FFA000);border:none;
+  border-radius:20px;padding:18px;width:100%;color:var(--bg);
+  font-size:20px;font-weight:900;cursor:pointer;
+  box-shadow:0 8px 20px rgba(255,215,0,0.35);margin-bottom:10px;
+  transition:transform 0.1s;
+}
+.play-btn:active{transform:scale(0.97)}
+.play-btn small{display:block;font-size:12px;font-weight:600;margin-top:4px;opacity:0.7}
+
+.map-btn{
+  background:var(--card);border:1px solid var(--border);border-radius:16px;
+  padding:14px;width:100%;color:var(--text);font-size:15px;
+  font-weight:700;cursor:pointer;margin-bottom:8px;
+}
+
+/* قائمة الأقسام */
+.section-title-bar{
+  display:flex;align-items:center;gap:8px;margin:16px 0 10px;
+}
+.section-title-bar h2{font-size:18px;font-weight:800;color:var(--gold);white-space:nowrap}
+.section-divider{
+  flex:1;height:2px;background:linear-gradient(90deg,var(--gold),transparent);
+}
+
+.categories-grid{
+  display:grid;grid-template-columns:repeat(2,1fr);gap:10px;
+}
+.cat-card{
+  background:var(--card);border:2px solid var(--border);border-radius:16px;
+  padding:18px 12px;text-align:center;cursor:pointer;
+  transition:all 0.2s;position:relative;overflow:hidden;
+}
+.cat-card:active{transform:scale(0.96)}
+.cat-card:hover{border-color:var(--gold)}
+.cat-card.locked{opacity:0.5;cursor:not-allowed;filter:grayscale(0.5)}
+.cat-card.locked::after{
+  content:'🔒';position:absolute;top:50%;left:50%;
+  transform:translate(-50%,-50%);font-size:40px;opacity:0.7;
+}
+.cat-icon{font-size:40px;display:block;margin-bottom:8px}
+.cat-name{font-weight:800;font-size:15px;color:var(--text)}
+.cat-count{font-size:11px;color:var(--sub);margin-top:4px}
+.cat-badge{
+  position:absolute;top:10px;left:10px;background:var(--gold);
+  color:var(--bg);border-radius:8px;padding:2px 8px;
+  font-size:10px;font-weight:800;
+}
+
+/* خاص بقسم العشوائي */
+.random-card{
+  background:linear-gradient(135deg,#9C27B0,#E91E63);border:2px solid #E91E63;
+  border-radius:16px;padding:20px;text-align:center;cursor:pointer;
+  margin-bottom:12px;animation:pulse 2s infinite;
+}
+@keyframes pulse{
+  0%,100%{box-shadow:0 0 10px rgba(233,30,99,0.5)}
+  50%{box-shadow:0 0 25px rgba(233,30,99,0.8)}
+}
+.random-icon{font-size:50px;display:block;margin-bottom:8px}
+.random-name{font-weight:900;font-size:20px;color:#fff}
+.random-sub{font-size:12px;color:rgba(255,255,255,0.7);margin-top:4px}
+
+/* شاشة اللعبة */
+.game-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.back-btn{
+  background:var(--card);border:none;border-radius:12px;
+  padding:8px 14px;color:var(--text);font-size:18px;cursor:pointer;
+}
+.level-info{text-align:center}
+.level-num{font-weight:800;font-size:16px}
+.diff-badge{
+  border-radius:10px;padding:2px 10px;font-size:11px;
+  font-weight:700;display:inline-block;margin-top:3px;
+}
+.game-top-right{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.hint-btn{
+  background:var(--card);border:none;border-radius:12px;
+  padding:8px 12px;font-size:20px;cursor:pointer;
+}
+.coins-sm{
+  background:var(--card);border-radius:12px;padding:4px 10px;
+  font-size:13px;font-weight:800;color:var(--gold);
+}
+
+.lives-row{display:flex;justify-content:center;gap:4px;margin:4px 0;font-size:18px}
+
+.question{
+  color:var(--sub);text-align:center;font-size:14px;
+  margin:6px 0;font-weight:600;
+}
+
+/* صور بدلاً من الإيموجي */
+.images-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.image-card{
+  background:#fff;border-radius:18px;display:flex;
+  align-items:center;justify-content:center;aspect-ratio:1.3;
+  box-shadow:0 4px 15px rgba(0,0,0,0.2);overflow:hidden;
+}
+.image-card img{
+  width:100%;height:100%;object-fit:cover;
+}
+
+.answer-row{display:flex;justify-content:center;gap:6px;margin:8px 0;flex-wrap:wrap}
+.ans-box{
+  width:46px;height:52px;border-radius:10px;background:var(--card);
+  border:2px solid var(--border);display:flex;align-items:center;
+  justify-content:center;font-size:20px;font-weight:800;transition:all 0.2s;
+}
+.ans-box.filled{border-color:var(--gold);background:#2a3a6e}
+.ans-box.revealed{border-color:var(--success);background:#1a3a2a}
+
+.hint-text{text-align:center;color:var(--sub);font-size:12px;margin:4px 0 8px}
+
+.keyboard{display:flex;flex-direction:column;gap:6px;margin-top:auto}
+.key-row{display:flex;justify-content:center;gap:5px;flex-wrap:wrap}
+.key-tile{
+  width:48px;height:52px;background:#fff;border-radius:10px;
+  border:none;font-size:18px;font-weight:700;color:var(--bg);
+  cursor:pointer;box-shadow:0 3px 6px rgba(0,0,0,0.2);
+  transition:transform 0.1s,opacity 0.2s;
+  display:flex;align-items:center;justify-content:center;
+}
+.key-tile:active{transform:scale(0.92)}
+.key-tile.used{opacity:0.3;background:#1E2F6F;color:#555}
+.key-tile.wrong-letter{background:#3a1a1a;color:#555}
+.backspace-tile{
+  width:54px;height:52px;background:var(--danger);border-radius:10px;
+  border:none;font-size:22px;color:#fff;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+}
+.backspace-tile:active{transform:scale(0.92)}
+
+/* مودالات */
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,0.85);
+  display:flex;align-items:flex-end;justify-content:center;z-index:100;
+}
+.modal-overlay.center{align-items:center;padding:20px}
+.hint-menu{
+  background:var(--card);border-radius:24px 24px 0 0;
+  padding:24px;width:100%;max-width:480px;
+}
+.hint-menu h3{color:var(--gold);font-size:20px;font-weight:800;text-align:center;margin-bottom:16px}
+.hint-option{
+  display:flex;align-items:center;background:var(--bg);
+  border-radius:14px;padding:14px;margin-bottom:10px;
+  cursor:pointer;gap:12px;border:none;width:100%;text-align:right;
+}
+.hint-option:active{opacity:0.8}
+.hint-opt-icon{font-size:26px}
+.hint-opt-label{flex:1;color:var(--text);font-size:15px;font-weight:700}
+.hint-cost{background:var(--gold);color:var(--bg);border-radius:10px;padding:4px 10px;font-weight:800;font-size:13px}
+.cancel-btn{
+  background:var(--border);border:none;border-radius:12px;
+  padding:14px;width:100%;color:var(--sub);font-size:15px;
+  font-weight:700;cursor:pointer;margin-top:4px;
+}
+
+.win-card,.fail-card{
+  background:var(--card);border-radius:28px;padding:32px;
+  width:100%;max-width:400px;text-align:center;
+}
+.win-card{animation:popIn 0.4s cubic-bezier(0.175,0.885,0.32,1.275)}
+@keyframes popIn{from{transform:scale(0.5);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes shake{
+  0%,100%{transform:translateX(0)}
+  20%{transform:translateX(-10px)}
+  40%{transform:translateX(10px)}
+  60%{transform:translateX(-8px)}
+  80%{transform:translateX(8px)}
+}
+.shake{animation:shake 0.5s ease}
+.win-emoji,.fail-emoji{font-size:64px;display:block;margin-bottom:12px}
+.win-title{color:var(--gold);font-size:32px;font-weight:900;margin-bottom:8px}
+.fail-title{color:var(--danger);font-size:28px;font-weight:900;margin-bottom:8px}
+.win-word{color:var(--text);font-size:28px;font-weight:800;letter-spacing:4px;margin-bottom:8px}
+.win-coins{color:var(--gold);font-size:18px;font-weight:700;margin-bottom:12px}
+.stars-row{display:flex;justify-content:center;gap:8px;font-size:32px;margin-bottom:16px}
+.star-empty{opacity:0.25}
+.next-btn{
+  background:linear-gradient(135deg,#FFD700,#FFA000);border:none;
+  border-radius:16px;padding:16px;width:100%;color:var(--bg);
+  font-size:18px;font-weight:900;cursor:pointer;margin-bottom:10px;
+}
+.next-btn:active{transform:scale(0.97)}
+.home-link-btn{
+  background:var(--bg);border:none;border-radius:14px;
+  padding:12px;width:100%;color:var(--sub);font-size:15px;
+  font-weight:700;cursor:pointer;
+}
+.fail-sub{color:var(--sub);font-size:14px;margin-bottom:16px}
+
+/* مودال الكود السري */
+.secret-modal{
+  background:linear-gradient(135deg,#1a1a2e,#16213e);border-radius:24px;
+  padding:30px;width:100%;max-width:400px;text-align:center;
+  border:2px solid var(--danger);
+}
+.secret-modal h2{color:var(--danger);font-size:22px;font-weight:900;margin-bottom:16px}
+.secret-modal input{
+  width:100%;padding:14px;border-radius:12px;border:2px solid var(--border);
+  background:var(--bg);color:var(--text);font-size:18px;text-align:center;
+  margin-bottom:12px;outline:none;letter-spacing:3px;
+}
+.secret-modal input:focus{border-color:var(--danger)}
+.secret-submit{
+  background:linear-gradient(135deg,#F44336,#B71C1C);border:none;
+  border-radius:12px;padding:14px;width:100%;color:#fff;
+  font-size:16px;font-weight:800;cursor:pointer;margin-bottom:8px;
+}
+.secret-submit:active{transform:scale(0.97)}
+.secret-close{
+  background:transparent;border:none;color:var(--sub);
+  font-size:14px;cursor:pointer;padding:8px;
+}
+
+/* الإعدادات */
+.section{background:var(--card);border-radius:18px;overflow:hidden;margin-bottom:12px}
+.section-title{color:var(--gold);font-weight:800;font-size:14px;padding:14px 16px;border-bottom:1px solid var(--border)}
+.setting-row{display:flex;align-items:center;padding:14px 16px;border-bottom:1px solid var(--border);gap:12px}
+.setting-row:last-child{border-bottom:none}
+.setting-icon{font-size:22px;width:32px}
+.setting-label{flex:1;font-size:15px;font-weight:600}
+.setting-val{color:var(--gold);font-weight:800;font-size:15px}
+.toggle-btn{
+  width:52px;height:28px;border-radius:14px;border:none;
+  cursor:pointer;position:relative;transition:background 0.3s;
+}
+.toggle-btn.on{background:var(--success)}
+.toggle-btn.off{background:var(--border)}
+.toggle-btn::after{
+  content:'';position:absolute;top:3px;width:22px;height:22px;
+  background:#fff;border-radius:50%;transition:left 0.3s;
+}
+.toggle-btn.on::after{left:27px}
+.toggle-btn.off::after{left:3px}
+.reset-btn{
+  background:var(--danger);border:none;border-radius:14px;
+  padding:16px;width:100%;color:#fff;font-size:16px;
+  font-weight:800;cursor:pointer;margin:16px;
+}
+.footer-text{color:#4a5a8a;text-align:center;margin-top:20px;font-size:12px}
+
+/* خريطة المستويات */
+.chapter-tabs{display:flex;gap:6px;margin-bottom:10px;overflow-x:auto;padding-bottom:4px}
+.chapter-tab{
+  flex-shrink:0;background:var(--card);border:none;
+  border-radius:14px;padding:10px 14px;color:var(--sub);
+  font-size:13px;font-weight:700;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;gap:2px;
+  transition:all 0.2s;
+}
+.chapter-tab.active{background:var(--gold);color:var(--bg)}
+.ch-label{color:var(--sub);font-size:12px;text-align:center;margin-bottom:6px}
+.ch-prog-bg{height:4px;background:var(--card);border-radius:4px;margin-bottom:12px;overflow:hidden}
+.ch-prog-fill{height:100%;background:var(--gold);border-radius:4px;transition:width 0.5s}
+.levels-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.lvl-cell{
+  aspect-ratio:1;border-radius:12px;border:2px solid var(--border);
+  background:var(--card);display:flex;align-items:center;
+  justify-content:center;cursor:pointer;font-size:13px;
+  font-weight:700;color:var(--text);position:relative;
+  transition:transform 0.1s;
+}
+.lvl-cell:active{transform:scale(0.95)}
+.lvl-cell.done{background:#1a3a2a;border-color:var(--success);color:var(--success)}
+.lvl-cell.current{border-color:var(--gold);border-width:3px}
+.lvl-cell.locked{opacity:0.4;cursor:not-allowed}
+.lvl-cell .dot{
+  position:absolute;bottom:3px;width:5px;height:5px;
+  border-radius:50%;background:var(--gold);
+}
+
+/* شاشة الأقسام */
+.category-screen-header{
+  display:flex;align-items:center;gap:10px;margin-bottom:16px;
+}
+.category-screen-header .icon-btn{flex-shrink:0}
+.category-screen-header h2{font-size:20px;font-weight:800;color:var(--gold);margin:0}
+.category-screen-header span{font-size:14px;color:var(--sub)}
+
+.level-list{
+  display:flex;flex-direction:column;gap:8px;
+}
+.level-item{
+  display:flex;align-items:center;background:var(--card);
+  border-radius:14px;padding:12px;gap:12px;cursor:pointer;
+  border:2px solid transparent;transition:all 0.2s;
+}
+.level-item:active{transform:scale(0.98)}
+.level-item.done{border-color:var(--success);opacity:0.7}
+.level-item.current{border-color:var(--gold)}
+.level-item.locked{opacity:0.4;cursor:not-allowed}
+.level-item-icon{font-size:30px;width:50px;text-align:center}
+.level-item-info{flex:1}
+.level-item-title{font-weight:700;font-size:14px;color:var(--gold)}
+.level-item-cat{font-size:11px;color:var(--sub)}
+.level-item-badge{
+  background:var(--bg);border-radius:10px;padding:4px 10px;
+  font-size:11px;font-weight:700;color:var(--sub);
+}
+.level-item-badge.done-badge{color:var(--success);background:#1a3a2a}
+
+.scroll-area{overflow-y:auto;flex:1;-webkit-overflow-scrolling:touch}
+
+/* شريط البحث */
+.search-box{
+  background:var(--card);border:2px solid var(--border);border-radius:14px;
+  padding:10px 16px;color:var(--text);font-size:14px;
+  width:100%;margin-bottom:12px;outline:none;
+}
+.search-box:focus{border-color:var(--gold)}
+.search-box::placeholder{color:var(--sub)}
+
+/* AI مساعد */
+.ai-helper{
+  background:linear-gradient(135deg,#1a237e,#283593);
+  border-radius:16px;padding:16px;margin-bottom:16px;
+  border:1px solid #3949ab;
+}
+.ai-header{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.ai-header span{font-size:18px}
+.ai-title{font-weight:800;color:#64b5f6;font-size:15px}
+.ai-text{color:#bbdefb;font-size:13px;line-height:1.5}
+.ai-btn{
+  background:#3949ab;border:none;border-radius:10px;
+  padding:8px 16px;color:#fff;font-size:12px;
+  font-weight:700;cursor:pointer;margin-top:8px;
+}
+.ai-btn:active{background:#5c6bc0}
+
+/* رسالة النجاح */
+.success-msg{
+  position:fixed;top:20px;left:50%;transform:translateX(-50%);
+  background:var(--success);color:#fff;padding:12px 24px;
+  border-radius:30px;font-weight:800;z-index:200;
+  animation:slideDown 0.3s ease;
+}
+@keyframes slideDown{from{top:-50px;opacity:0}to{top:20px;opacity:1}}
+</style>
+</head>
+<body>
+
+<!-- رسالة نجاح -->
+<div id="success-msg" class="success-msg" style="display:none"></div>
+
+<!-- الشاشة الرئيسية -->
+<div id="home" class="screen active">
+  <div class="top-bar">
+    <button class="icon-btn" onclick="showScreen('settings')">⚙️</button>
+    <button class="secret-btn" onclick="openSecretModal()">🔑 كود VIP</button>
+    <div class="coins-box"><span>🪙</span><span id="h-coins">100</span></div>
+  </div>
+  
+  <div class="title-box">
+    <h1>🎮 صور وكلمات</h1>
+    <p>خمن الاسم من الصور المعروضة</p>
+  </div>
+  
+  <div class="stats-row">
+    <div class="stat-card"><span class="stat-icon">❤️</span><span class="stat-val" id="h-lives">5/5</span><span class="stat-lbl">حيوات</span></div>
+    <div class="stat-card"><span class="stat-icon">🔥</span><span class="stat-val" id="h-streak">0</span><span class="stat-lbl">يوم متواصل</span></div>
+    <div class="stat-card"><span class="stat-icon">⭐</span><span class="stat-val" id="h-stars">0</span><span class="stat-lbl">نجوم</span></div>
+    <div class="stat-card"><span class="stat-icon">🏆</span><span class="stat-val" id="h-done">0</span><span class="stat-lbl">مكتمل</span></div>
+  </div>
+  
+  <div class="progress-box">
+    <div class="progress-hdr"><span>التقدم العام</span><span class="progress-pct" id="h-pct">0%</span></div>
+    <div class="progress-bg"><div class="progress-fill" id="h-bar" style="width:0%"></div></div>
+    <div class="progress-sub" id="h-sub">0 / 0 مستوى مكتمل</div>
+  </div>
+  
+  <button class="play-btn" onclick="startRandomGame()">
+    🎲 العب عشوائياً
+    <small>اختر مستوى عشوائي من أي قسم</small>
+  </button>
+  
+  <!-- قسم التخمين العشوائي -->
+  <div class="random-card" onclick="startRandomGame()">
+    <span class="random-icon">🎰</span>
+    <div class="random-name">تخمين عشوائي</div>
+    <div class="random-sub">يجمع كل الأقسام معاً</div>
+  </div>
+  
+  <div class="section-title-bar">
+    <h2>📂 الأقسام</h2>
+    <div class="section-divider"></div>
+  </div>
+  
+  <div class="categories-grid" id="categories-grid"></div>
+  
+  <button class="map-btn" onclick="showScreen('levelmap')" style="margin-top:10px;">
+    🗺️ خريطة جميع المستويات
+  </button>
+</div>
+
+<!-- شاشة القسم -->
+<div id="category-screen" class="screen">
+  <div class="category-screen-header">
+    <button class="icon-btn" onclick="showScreen('home')">←</button>
+    <div>
+      <h2 id="cat-title">القسم</h2>
+      <span id="cat-subtitle">مستويات القسم</span>
+    </div>
+  </div>
+  <input type="text" class="search-box" id="cat-search" placeholder="🔍 ابحث في هذا القسم..." oninput="filterCategory()">
+  <div class="scroll-area"><div class="level-list" id="category-levels"></div></div>
+</div>
+
+<!-- شاشة اللعبة -->
+<div id="game" class="screen">
+  <div class="game-top">
+    <button class="back-btn" onclick="goBackFromGame()">←</button>
+    <div class="level-info">
+      <div class="level-num" id="g-level-num">المستوى 1</div>
+      <span class="diff-badge" id="g-diff-badge">حيوانات</span>
+    </div>
+    <div class="game-top-right">
+      <button class="hint-btn" onclick="openHintMenu()">💡</button>
+      <div class="coins-sm" id="g-coins">🪙 100</div>
+    </div>
+  </div>
+  <div class="lives-row" id="g-lives"></div>
+  <div class="question">ما الاسم المشترك بين الصور؟</div>
+  <div class="images-grid" id="g-images"></div>
+  <div class="answer-row" id="g-answer"></div>
+  <div class="hint-text" id="g-hint"></div>
+  <div class="keyboard" id="g-keyboard"></div>
+</div>
+
+<!-- شاشة الإعدادات -->
+<div id="settings" class="screen">
+  <div class="top-bar" style="margin-bottom:16px">
+    <button class="icon-btn" onclick="showScreen('home')">← رجوع</button>
+    <span style="font-weight:800;font-size:18px;color:var(--gold)">الإعدادات</span>
+    <div></div>
+  </div>
+  <div class="section">
+    <div class="section-title">🎮 إعدادات اللعبة</div>
+    <div class="setting-row"><span class="setting-icon">🔊</span><span class="setting-label">الأصوات</span><button class="toggle-btn on" id="sound-toggle" onclick="toggleSetting('sound')"></button></div>
+    <div class="setting-row"><span class="setting-icon">📳</span><span class="setting-label">الاهتزاز</span><button class="toggle-btn on" id="haptic-toggle" onclick="toggleSetting('haptics')"></button></div>
+  </div>
+  <div class="section">
+    <div class="section-title">📊 إحصائياتك</div>
+    <div class="setting-row"><span class="setting-icon">🏆</span><span class="setting-label">المستويات المكتملة</span><span class="setting-val" id="s-completed">0</span></div>
+    <div class="setting-row"><span class="setting-icon">⭐</span><span class="setting-label">إجمالي النجوم</span><span class="setting-val" id="s-stars">0</span></div>
+    <div class="setting-row"><span class="setting-icon">🪙</span><span class="setting-label">العملات</span><span class="setting-val" id="s-coins">100</span></div>
+    <div class="setting-row"><span class="setting-icon">🔥</span><span class="setting-label">أطول سلسلة</span><span class="setting-val" id="s-streak">0</span></div>
+    <div class="setting-row"><span class="setting-icon">💡</span><span class="setting-label">التلميحات المستخدمة</span><span class="setting-val" id="s-hints">0</span></div>
+    <div class="setting-row"><span class="setting-icon">🎲</span><span class="setting-label">مستويات عشوائية لعبت</span><span class="setting-val" id="s-random">0</span></div>
+    <div class="setting-row"><span class="setting-icon">🔑</span><span class="setting-label">حالة VIP</span><span class="setting-val" id="s-vip">❌ غير مفعل</span></div>
+  </div>
+  <div class="section">
+    <div class="section-title">🤖 مساعد AI</div>
+    <div class="ai-helper">
+      <div class="ai-header"><span>🤖</span><div class="ai-title">مساعد الصور الذكي</div></div>
+      <div class="ai-text" id="ai-status">جاهز لمساعدتك في جلب صور عشوائية واقتراح مستويات جديدة!</div>
+      <button class="ai-btn" onclick="aiFetchRandomImage()">🖼️ جلب صورة عشوائية</button>
+      <button class="ai-btn" onclick="aiSuggestLevel()" style="margin-right:6px">✨ اقترح مستوى جديد</button>
+    </div>
+  </div>
+  <div class="section">
+    <div class="section-title">⚠️ خطر</div>
+    <button class="reset-btn" onclick="resetGame()">🗑️ إعادة تعيين اللعبة</button>
+  </div>
+  <div class="footer-text">صور وكلمات — الإصدار 3.0<br>تخمين الأسماء من الصور · مساعد AI · كود VIP</div>
+</div>
+
+<!-- شاشة خريطة المستويات -->
+<div id="levelmap" class="screen">
+  <div class="top-bar" style="margin-bottom:12px">
+    <button class="icon-btn" onclick="showScreen('home')">← الرئيسية</button>
+    <span style="font-weight:800;font-size:18px;color:var(--gold)">خريطة المستويات</span>
+    <div></div>
+  </div>
+  <div class="chapter-tabs" id="chapter-tabs"></div>
+  <div class="ch-label" id="ch-label"></div>
+  <div class="ch-prog-bg"><div class="ch-prog-fill" id="ch-prog" style="width:0%"></div></div>
+  <div class="scroll-area"><div class="levels-grid" id="levels-grid"></div></div>
+</div>
+
+<!-- مودال الكود السري -->
+<div id="secret-modal" class="modal-overlay center" style="display:none">
+  <div class="secret-modal">
+    <h2>🔑 أدخل كود VIP</h2>
+    <input type="text" id="secret-input" placeholder="أدخل الكود هنا..." maxlength="10">
+    <button class="secret-submit" onclick="checkSecretCode()">✅ تفعيل</button>
+    <button class="secret-close" onclick="closeSecretModal()">إلغاء</button>
+  </div>
+</div>
+
+<!-- مودال التلميحات -->
+<div id="hint-modal" class="modal-overlay" style="display:none" onclick="closeHintMenu(event)">
+  <div class="hint-menu">
+    <h3>💡 اختر تلميحاً</h3>
+    <button class="hint-option" onclick="useHint('letter')">
+      <span class="hint-opt-icon">🔤</span>
+      <span class="hint-opt-label">اكشف حرفاً</span>
+      <span class="hint-cost">🪙 50</span>
+    </button>
+    <button class="hint-option" onclick="useHint('remove')">
+      <span class="hint-opt-icon">✂️</span>
+      <span class="hint-opt-label">احذف الحروف الخاطئة</span>
+      <span class="hint-cost">🪙 75</span>
+    </button>
+    <button class="hint-option" onclick="useHint('word')">
+      <span class="hint-opt-icon">🎁</span>
+      <span class="hint-opt-label">اكشف الاسم كامل</span>
+      <span class="hint-cost">🪙 150</span>
+    </button>
+    <button class="cancel-btn" onclick="closeHintMenu()">إلغاء</button>
+  </div>
+</div>
+
+<!-- مودال الفوز -->
+<div id="win-modal" class="modal-overlay center" style="display:none">
+  <div class="win-card">
+    <span class="win-emoji">🎉</span>
+    <div class="win-title">أحسنت!</div>
+    <div class="win-word" id="win-word"></div>
+    <div class="win-coins" id="win-coins"></div>
+    <div class="stars-row" id="win-stars"></div>
+    <button class="next-btn" onclick="goNextLevel()" id="next-btn-txt">المستوى التالي ←</button>
+    <button class="home-link-btn" onclick="showScreen('home')">الصفحة الرئيسية</button>
+  </div>
+</div>
+
+<!-- مودال الفشل -->
+<div id="fail-modal" class="modal-overlay center" style="display:none">
+  <div class="fail-card">
+    <span class="fail-emoji">💔</span>
+    <div class="fail-title">نفدت حياتك!</div>
+    <div class="fail-sub">انتظر 30 دقيقة لاستعادة الحياة أو اشترِ المزيد بالعملات</div>
+    <button class="next-btn" onclick="showScreen('home');closeModal('fail-modal')">العودة للرئيسية</button>
+  </div>
+</div>
+
+<script>
+// ===== خدمة صور عشوائية =====
+const IMAGE_API = {
+  // صور عشوائية من مصادر متعددة
+  getRandomImage(seed) {
+    const services = [
+      `https://picsum.photos/seed/${seed}/400/400`,
+      `https://source.unsplash.com/400x400/?${seed}`,
+      `https://loremflickr.com/400/400/${seed}`,
+    ];
+    return services[Math.floor(Math.random() * services.length)];
+  },
+  
+  getImagesForWord(word, count = 4) {
+    const seeds = [
+      `${word}_1_${Date.now()}`,
+      `${word}_2_${Date.now()+1}`,
+      `${word}_3_${Date.now()+2}`,
+      `${word}_4_${Date.now()+3}`,
+    ];
+    return seeds.slice(0, count).map(s => this.getRandomImage(s));
+  },
+  
+  // AI: جلب صورة عشوائية مع اسم الصورة
+  async fetchRandomImageWithName() {
+    const randomId = Math.floor(Math.random() * 9999);
+    const url = `https://picsum.photos/id/${randomId}/info`;
+    try {
+      const response = await fetch(url);
+      const data = await response.json();
+      return {
+        url: `https://picsum.photos/id/${randomId}/400/400`,
+        author: data.author || 'مصور مجهول',
+        width: data.width,
+        height: data.height,
+        id: randomId
+      };
+    } catch(e) {
+      return {
+        url: `https://picsum.photos/seed/${randomId}/400/400`,
+        author: 'AI Generated',
+        id: randomId
+      };
+    }
+  }
+};
+
+// ===== جميع الأقسام (الأسماء مخفية في اللعبة) =====
+const CATEGORIES = {
+  'animals': {
+    name: 'الحيوانات',
+    icon: '🐾',
+    color: '#4CAF50',
+    words: [
+      {word:'قط', emojis:['🐱','😺','🐾','🏠'], hint:'حيوان أليف يموء'},
+      {word:'كلب', emojis:['🐶','🦴','🐾','🏡'], hint:'أوفى الحيوانات الأليفة'},
+      {word:'أسد', emojis:['🦁','🌿','👑','🐾'], hint:'ملك الغابة'},
+      {word:'نمر', emojis:['🐯','🌿','🔥','🐾'], hint:'من أسرع الحيوانات المفترسة'},
+      {word:'فيل', emojis:['🐘','🌿','🏕','🌍'], hint:'أكبر حيوان بري'},
+      {word:'حصان', emojis:['🐴','🏇','🌿','🎠'], hint:'يستخدم في الفروسية'},
+      {word:'بقرة', emojis:['🐄','🥛','🌿','🐮'], hint:'تعطينا الحليب'},
+      {word:'دجاج', emojis:['🐔','🥚','🌿','🍗'], hint:'طائر مألوف في المزارع'},
+      {word:'أرنب', emojis:['🐰','🥕','🌿','🐾'], hint:'يحب الجزر وله أذان طويلة'},
+      {word:'سمكة', emojis:['🐟','🌊','💧','🐠'], hint:'تعيش في الماء وتسبح'},
+      {word:'طائر', emojis:['🐦','🌿','🌸','🌲'], hint:'يطير في السماء ويغرد'},
+      {word:'قرد', emojis:['🐵','🌴','🍌','🌿'], hint:'يحب الموز ويتسلق الأشجار'},
+      {word:'دب', emojis:['🐻','🍯','🌿','🏕'], hint:'يحب العسل ويسكن الغابة'},
+      {word:'ثعلب', emojis:['🦊','🌿','🐾','🌙'], hint:'ذكي وماكر ذو ذيل كثيف'},
+      {word:'ذئب', emojis:['🐺','🌙','🌿','🐾'], hint:'يعيش في القطيع'},
+      {word:'زرافة', emojis:['🦒','🌿','🏕','🌍'], hint:'أطول حيوان على الأرض'},
+      {word:'بطة', emojis:['🦆','💧','🌿','🏊'], hint:'طائر يسبح في الماء'},
+      {word:'غنم', emojis:['🐑','🌿','🧶','🌾'], hint:'يعطينا الصوف واللحم'},
+      {word:'جمل', emojis:['🐪','🏜','☀','🌵'], hint:'سفينة الصحراء'},
+      {word:'ضفدع', emojis:['🐸','💧','🌿','🌿'], hint:'ينط ويعيش قرب الماء'},
+      {word:'فراشة', emojis:['🦋','🌸','🌿','🌺'], hint:'حشرة جميلة ذات أجنحة ملونة'},
+      {word:'نحلة', emojis:['🐝','🌸','🍯','🌺'], hint:'تصنع العسل'},
+      {word:'ثعبان', emojis:['🐍','🌿','🌺','🐾'], hint:'زاحف بلا أرجل'},
+      {word:'سلحفاة', emojis:['🐢','💧','🌿','🐾'], hint:'تحمل بيتها على ظهرها'},
+      {word:'تمساح', emojis:['🐊','💧','🌿','🦷'], hint:'زاحف ضخم بأسنان حادة'},
+    ]
+  },
+  'countries': {
+    name: 'الدول',
+    icon: '🌍',
+    color: '#2196F3',
+    words: [
+      {word:'السعودية', emojis:['🇸🇦','🌴','🕌','☀'], hint:'أرض الحرمين الشريفين'},
+      {word:'مصر', emojis:['🏛','🌊','🐪','🌍'], hint:'أم الدنيا وبلد الفراعنة'},
+      {word:'الإمارات', emojis:['🌆','💰','🏗','🌊'], hint:'دولة التنمية والتطوير'},
+      {word:'تركيا', emojis:['🕌','🌊','🌹','🌍'], hint:'بلد الحضارتين'},
+      {word:'اليابان', emojis:['⛩','🌸','🌊','🗾'], hint:'أرض الشمس المشرقة'},
+      {word:'فرنسا', emojis:['🗼','🌹','🍷','🌆'], hint:'بلد الجمال والموضة'},
+      {word:'أمريكا', emojis:['🗽','🌊','🌍','⭐'], hint:'أكبر اقتصاد في العالم'},
+      {word:'الصين', emojis:['🐉','🌊','🌿','🏯'], hint:'أكبر دولة من حيث السكان'},
+      {word:'روسيا', emojis:['❄','🌲','🐻','🏰'], hint:'أكبر دولة مساحة'},
+      {word:'البرازيل', emojis:['⚽','🌿','☕','🌊'], hint:'دولة كرة القدم والأمازون'},
+      {word:'الأردن', emojis:['🌹','🏛','🌊','🌿'], hint:'بلد البتراء والطبيعة'},
+      {word:'لبنان', emojis:['🌲','🌊','🌹','🏔'], hint:'أرز لبنان الشهير'},
+      {word:'المغرب', emojis:['🌊','🏛','🌹','🌿'], hint:'بوابة القارة الإفريقية'},
+      {word:'الكويت', emojis:['🇰🇼','🏙','🌊','🛢'], hint:'دولة الخليج العربي'},
+      {word:'قطر', emojis:['🇶🇦','🏙','🌊','🏟'], hint:'دولة كأس العالم 2022'},
+    ]
+  },
+  'flags': {
+    name: 'الأعلام',
+    icon: '🏳️',
+    color: '#FF5722',
+    words: [
+      {word:'السعودية', emojis:['🇸🇦','🟢','⚔️','🕌'], hint:'علم أخضر عليه شهادة التوحيد'},
+      {word:'مصر', emojis:['🇪🇬','🟥','⬜','⬛'], hint:'علم ثلاثي الألوان'},
+      {word:'الإمارات', emojis:['🇦🇪','🟥','🟩','⬜'], hint:'علم بألوان الوحدة العربية'},
+      {word:'الكويت', emojis:['🇰🇼','🟥','⬜','🟩'], hint:'علم بألوان عربية'},
+      {word:'قطر', emojis:['🇶🇦','🟫','⬜','🔪'], hint:'علم عنابي اللون'},
+      {word:'البحرين', emojis:['🇧🇭','🟥','⬜','🔺'], hint:'علم أحمر مع مثلثات'},
+      {word:'عمان', emojis:['🇴🇲','🟥','⬜','🟩'], hint:'علم مع شعار الخنجر'},
+      {word:'العراق', emojis:['🇮🇶','🟥','⬜','⬛'], hint:'علم مع الله أكبر'},
+      {word:'سوريا', emojis:['🇸🇾','🟥','⬜','⬛'], hint:'علم الوحدة العربية'},
+      {word:'الأردن', emojis:['🇯🇴','🟥','⬜','🟩'], hint:'علم الثورة العربية'},
+    ]
+  },
+  'capitals': {
+    name: 'العواصم',
+    icon: '🕌',
+    color: '#9C27B0',
+    words: [
+      {word:'الرياض', emojis:['🇸🇦','🏙','🌴','🕌'], hint:'عاصمة المملكة'},
+      {word:'القاهرة', emojis:['🇪🇬','🏛','🌊','🐪'], hint:'عاصمة مصر'},
+      {word:'أبوظبي', emojis:['🇦🇪','🏙','🌊','💰'], hint:'عاصمة الإمارات'},
+      {word:'أنقرة', emojis:['🇹🇷','🏛','🌿','🏙'], hint:'عاصمة تركيا'},
+      {word:'طوكيو', emojis:['🇯🇵','🏙','🌸','🗾'], hint:'عاصمة اليابان'},
+      {word:'باريس', emojis:['🇫🇷','🗼','🌹','🏙'], hint:'مدينة النور'},
+      {word:'واشنطن', emojis:['🇺🇸','🏛','🗽','🏙'], hint:'عاصمة أمريكا'},
+      {word:'بكين', emojis:['🇨🇳','🏯','🐉','🏙'], hint:'عاصمة الصين'},
+      {word:'موسكو', emojis:['🇷🇺','🏰','❄','🏙'], hint:'عاصمة روسيا'},
+      {word:'لندن', emojis:['🇬🇧','🕰','👑','🏙'], hint:'عاصمة بريطانيا'},
+    ]
+  },
+  'cars': {
+    name: 'السيارات',
+    icon: '🚗',
+    color: '#FF9800',
+    words: [
+      {word:'سيارة', emojis:['🚗','🛣','⛽','🔑'], hint:'تسير على الطريق'},
+      {word:'حافلة', emojis:['🚌','🛣','🏙','🚏'], hint:'وسيلة نقل جماعية'},
+      {word:'قطار', emojis:['🚂','🛤','🌿','💨'], hint:'يسير على السكة'},
+      {word:'طائرة', emojis:['✈','🌤','🌍','🛩'], hint:'تطير في السماء'},
+      {word:'دراجة', emojis:['🚲','🌿','🏃','🛤'], hint:'تسير بالدواسة'},
+      {word:'سفينة', emojis:['🚢','🌊','⛵','🌍'], hint:'تبحر في البحار'},
+      {word:'شاحنة', emojis:['🚛','🛣','📦','💪'], hint:'تنقل البضائع'},
+      {word:'مترو', emojis:['🚇','🌆','🛤','🏙'], hint:'قطار تحت الأرض'},
+    ]
+  },
+  'football': {
+    name: 'كرة القدم',
+    icon: '⚽',
+    color: '#00BCD4',
+    words: [
+      {word:'هدف', emojis:['⚽','🥅','🎉','🌟'], hint:'إدخال الكرة في الشباك'},
+      {word:'حارس', emojis:['🧤','🥅','⚽','🛡'], hint:'يحمي المرمى'},
+      {word:'ملعب', emojis:['🏟','⚽','🌿','🌟'], hint:'مكان المباراة'},
+      {word:'كأس', emojis:['🏆','⚽','🌟','🎉'], hint:'بطولة كرة القدم'},
+      {word:'حكم', emojis:['🦓','🃏','⚽','🏟'], hint:'يدير المباراة'},
+      {word:'رونالدو', emojis:['🇵🇹','⚽','7️⃣','👑'], hint:'لاعب برتغالي'},
+      {word:'ميسي', emojis:['🇦🇷','⚽','🔟','👑'], hint:'لاعب أرجنتيني'},
+      {word:'صلاح', emojis:['🇪🇬','⚽','🔟','👑'], hint:'الملك المصري'},
+    ]
+  },
+  'games': {
+    name: 'الألعاب',
+    icon: '🎮',
+    color: '#E91E63',
+    words: [
+      {word:'فورتنايت', emojis:['🎮','🏗','🔫','🏆'], hint:'لعبة باتل رويال'},
+      {word:'ببجي', emojis:['🎮','🔫','🪂','🏝'], hint:'لعبة قتال جماعي'},
+      {word:'فيفا', emojis:['🎮','⚽','🏆','🌟'], hint:'لعبة كرة القدم'},
+      {word:'ماينكرافت', emojis:['🎮','⛏','🧱','🌍'], hint:'عالم مكعبات'},
+      {word:'فري فاير', emojis:['🎮','🔫','🏝','🔥'], hint:'لعبة قتال سريعة'},
+      {word:'روبلوكس', emojis:['🎮','🌍','🎨','🌟'], hint:'عالم ألعاب اجتماعي'},
+    ]
+  },
+  'movies': {
+    name: 'الأفلام',
+    icon: '🎬',
+    color: '#795548',
+    words: [
+      {word:'تيتانيك', emojis:['🚢','💔','🌊','🎬'], hint:'فيلم السفينة'},
+      {word:'أفاتار', emojis:['🌿','🌍','🎬','🔵'], hint:'فيلم الكوكب الأزرق'},
+      {word:'الأسد الملك', emojis:['🦁','👑','🌿','🎬'], hint:'فيلم كرتوني'},
+      {word:'فروزن', emojis:['❄','👸','🎬','✨'], hint:'فيلم ملكة الثلج'},
+      {word:'جوكر', emojis:['🤡','🎬','💀','🌟'], hint:'فيلم الشرير'},
+      {word:'هاري بوتر', emojis:['🧙','⚡','🎬','🏰'], hint:'فيلم الساحر'},
+    ]
+  },
+  'anime': {
+    name: 'الأنمي',
+    icon: '🎌',
+    color: '#FF4081',
+    words: [
+      {word:'ناروتو', emojis:['🍥','🦊','⚔','🎌'], hint:'نينجا مع وحش'},
+      {word:'ون بيس', emojis:['🏴‍☠️','🌊','👒','🎌'], hint:'قراصنة وكنز'},
+      {word:'هجوم العمالقة', emojis:['🏰','⚔','💀','🎌'], hint:'ضد العمالقة'},
+      {word:'طوكيو غول', emojis:['🏙','👹','💀','🎌'], hint:'كائنات في طوكيو'},
+      {word:'ون بنش مان', emojis:['👊','💪','🦸','🎌'], hint:'بطل أصلع'},
+      {word:'دراغون بول', emojis:['🐉','💪','⭐','🎌'], hint:'سوبر سايان'},
+    ]
+  },
+  'foods': {
+    name: 'الأطعمة',
+    icon: '🍔',
+    color: '#FF5722',
+    words: [
+      {word:'بيتزا', emojis:['🍕','🧀','🔥','😋'], hint:'فطيرة إيطالية'},
+      {word:'برجر', emojis:['🍔','🍟','😋','🔥'], hint:'وجبة سريعة'},
+      {word:'سوشي', emojis:['🍣','🍱','🇯🇵','😋'], hint:'طعام ياباني'},
+      {word:'كبسة', emojis:['🍚','🔥','🌿','🐔'], hint:'أكلة سعودية'},
+      {word:'شاورمة', emojis:['🌯','🔥','🧅','😋'], hint:'أكلة شرقية'},
+      {word:'فلافل', emojis:['🫘','🔥','🥙','😋'], hint:'كرات الحمص'},
+    ]
+  },
+  'fruits': {
+    name: 'الفواكه',
+    icon: '🍎',
+    color: '#8BC34A',
+    words: [
+      {word:'تفاح', emojis:['🍎','🌳','🍏','🥧'], hint:'فاكهة حمراء'},
+      {word:'موز', emojis:['🍌','🌴','🌿','🐒'], hint:'أصفر ومنحني'},
+      {word:'برتقال', emojis:['🍊','🌳','🌞','💧'], hint:'فاكهة برتقالية'},
+      {word:'عنب', emojis:['🍇','🌿','🍷','🌾'], hint:'حبات في عناقيد'},
+      {word:'فراولة', emojis:['🍓','🌿','🌸','🍰'], hint:'حمراء صغيرة'},
+      {word:'بطيخ', emojis:['🍉','🌞','💧','🏖'], hint:'خضراء كبيرة'},
+      {word:'مانجو', emojis:['🥭','🌴','🌞','🌿'], hint:'ملك الفاكهة'},
+      {word:'ليمون', emojis:['🍋','💛','🌿','🥤'], hint:'صفراء حامضة'},
+    ]
+  },
+  'landmarks': {
+    name: 'المعالم العالمية',
+    icon: '🏛️',
+    color: '#795548',
+    words: [
+      {word:'برج إيفل', emojis:['🗼','🇫🇷','🌹','🏙'], hint:'برج باريس'},
+      {word:'سور الصين', emojis:['🧱','🇨🇳','🐉','🏯'], hint:'أطول سور'},
+      {word:'تاج محل', emojis:['🏛','🇮🇳','💕','🌟'], hint:'تحفة هندية'},
+      {word:'أهرامات', emojis:['🔺','🇪🇬','🏛','🐪'], hint:'عجائب مصر'},
+      {word:'كولوسيوم', emojis:['🏟','🇮🇹','🏛','⚔'], hint:'مدرج روماني'},
+      {word:'برج خليفة', emojis:['🏙','🇦🇪','🌟','🌆'], hint:'أطول برج'},
+    ]
+  },
+  'space': {
+    name: 'الفضاء والكواكب',
+    icon: '🪐',
+    color: '#1A237E',
+    words: [
+      {word:'المريخ', emojis:['🔴','🚀','🌍','🪐'], hint:'الكوكب الأحمر'},
+      {word:'المشتري', emojis:['🟤','🌀','🪐','⭐'], hint:'أكبر كوكب'},
+      {word:'زحل', emojis:['🪐','💫','⭐','🌌'], hint:'كوكب الحلقات'},
+      {word:'القمر', emojis:['🌙','🌍','⭐','🚀'], hint:'قمر الأرض'},
+      {word:'الشمس', emojis:['☀','🔥','⭐','🌍'], hint:'نجمنا'},
+      {word:'الزهرة', emojis:['🟡','☀','🪐','⭐'], hint:'توأم الأرض'},
+    ]
+  },
+  'music': {
+    name: 'الموسيقى',
+    icon: '🎵',
+    color: '#E91E63',
+    words: [
+      {word:'غيتار', emojis:['🎸','🎵','🌟','🎶'], hint:'آلة وترية'},
+      {word:'بيانو', emojis:['🎹','🎵','🌟','🏠'], hint:'آلة مفاتيح'},
+      {word:'درامز', emojis:['🥁','🎵','🔊','💥'], hint:'آلة إيقاعية'},
+      {word:'كمان', emojis:['🎻','🎵','🌟','💕'], hint:'آلة وترية'},
+      {word:'عود', emojis:['🎸','🌹','🌿','🎵'], hint:'آلة عربية'},
+      {word:'ناي', emojis:['🎶','💨','🌿','🌙'], hint:'آلة نفخ'},
+    ]
+  },
+  'jobs': {
+    name: 'المهن',
+    icon: '📚',
+    color: '#5C6BC0',
+    words: [
+      {word:'طبيب', emojis:['🏥','💊','🩺','👨‍⚕️'], hint:'يشفي المرضى'},
+      {word:'مهندس', emojis:['🔧','🏗','📐','💡'], hint:'يصمم ويبني'},
+      {word:'محامي', emojis:['⚖','📜','👔','🏛'], hint:'يدافع في المحاكم'},
+      {word:'معلم', emojis:['📚','🏫','✏','👨‍🏫'], hint:'يعلم الطلاب'},
+      {word:'طباخ', emojis:['🍳','👨‍🍳','🍽','🔥'], hint:'يصنع الطعام'},
+      {word:'مصور', emojis:['📸','📷','🖼','🌟'], hint:'يلتقط الصور'},
+    ]
+  },
+  'birds': {
+    name: 'الطيور',
+    icon: '🐦',
+    color: '#4CAF50',
+    words: [
+      {word:'ببغاء', emojis:['🦜','🌴','🌿','🌺'], hint:'يقلد الأصوات'},
+      {word:'نسر', emojis:['🦅','⛰','🌿','🌬'], hint:'ملك الطيور'},
+      {word:'بومة', emojis:['🦉','🌙','🌿','🌳'], hint:'طائر حكيم'},
+      {word:'طاووس', emojis:['🦚','🌿','🌺','🌈'], hint:'ذيل جميل'},
+      {word:'بطريق', emojis:['🐧','❄','🌊','🌨'], hint:'لا يطير'},
+      {word:'حمامة', emojis:['🕊','🌿','🏙','❤'], hint:'رمز السلام'},
+    ]
+  },
+  'sea_creatures': {
+    name: 'الكائنات البحرية',
+    icon: '🐟',
+    color: '#0277BD',
+    words: [
+      {word:'حوت', emojis:['🐋','🌊','💧','🌊'], hint:'أضخم كائن'},
+      {word:'دلفين', emojis:['🐬','🌊','💧','🎪'], hint:'ذكي ويقفز'},
+      {word:'قرش', emojis:['🦈','🌊','💧','🐟'], hint:'سمكة ضارية'},
+      {word:'سلحفاة', emojis:['🐢','💧','🌿','🐾'], hint:'تحمل بيتها'},
+      {word:'أخطبوط', emojis:['🐙','🌊','💧','🌀'], hint:'ثمانية أذرع'},
+      {word:'نجم البحر', emojis:['⭐','🌊','💧','🏖'], hint:'على شكل نجمة'},
+    ]
+  },
+  'plants': {
+    name: 'النباتات',
+    icon: '🌳',
+    color: '#2E7D32',
+    words: [
+      {word:'وردة', emojis:['🌹','🌸','💕','🌺'], hint:'زهرة جميلة'},
+      {word:'شجرة', emojis:['🌲','🌿','🍂','🌳'], hint:'نبات كبير'},
+      {word:'صبار', emojis:['🌵','🏜','☀','🌿'], hint:'نبات صحراوي'},
+      {word:'عباد الشمس', emojis:['🌻','☀','🌿','💛'], hint:'تتوجه للشمس'},
+      {word:'نخلة', emojis:['🌴','☀','🏝','🌿'], hint:'شجرة المناطق الحارة'},
+      {word:'فطر', emojis:['🍄','🌿','🌧','🌲'], hint:'ينمو في الرطوبة'},
+    ]
+  },
+  'historical': {
+    name: 'الشخصيات التاريخية',
+    icon: '⚔️',
+    color: '#795548',
+    words: [
+      {word:'صلاح الدين', emojis:['⚔','🕌','🏰','🌟'], hint:'محرر القدس'},
+      {word:'نابليون', emojis:['👑','⚔','🇫🇷','🏰'], hint:'إمبراطور فرنسا'},
+      {word:'كليوباترا', emojis:['👸','🇪🇬','🏛','🌟'], hint:'ملكة مصر'},
+      {word:'ابن سينا', emojis:['📚','🏥','💡','🌟'], hint:'طبيب مسلم'},
+      {word:'أينشتاين', emojis:['🧠','⚛','💡','🌟'], hint:'عالم فيزياء'},
+      {word:'عمر المختار', emojis:['🦁','⚔','🌍','🌟'], hint:'أسد الصحراء'},
+    ]
+  },
+  'dinosaurs': {
+    name: 'الديناصورات',
+    icon: '🦕',
+    color: '#8D6E63',
+    words: [
+      {word:'تيرانوصور', emojis:['🦖','💀','🔥','🌿'], hint:'ملك الديناصورات'},
+      {word:'ترايسيراتوبس', emojis:['🦕','🦏','🌿','⚔'], hint:'ثلاثي القرون'},
+      {word:'فيلوسيرابتور', emojis:['🦖','🦅','🔥','🌿'], hint:'سريع وذكي'},
+      {word:'ستيجوصور', emojis:['🦕','🛡','🌿','☀'], hint:'صفائح ظهرية'},
+      {word:'براكيوصور', emojis:['🦕','🌳','🌿','☀'], hint:'طويل العنق'},
+      {word:'بتيروداكتيل', emojis:['🦅','🦖','🌤','🌿'], hint:'ديناصور طائر'},
+    ]
+  },
+  'transport': {
+    name: 'وسائل النقل',
+    icon: '🚂',
+    color: '#FF9800',
+    words: [
+      {word:'قطار', emojis:['🚂','🛤','🌿','💨'], hint:'يسير على السكة'},
+      {word:'حافلة', emojis:['🚌','🛣','🏙','🚏'], hint:'نقل جماعي'},
+      {word:'دراجة', emojis:['🚲','🌿','🏃','🛤'], hint:'بالدواسة'},
+      {word:'شاحنة', emojis:['🚛','🛣','📦','💪'], hint:'تنقل البضائع'},
+      {word:'مترو', emojis:['🚇','🌆','🛤','🏙'], hint:'تحت الأرض'},
+      {word:'تلفريك', emojis:['🚡','⛰','🌿','🏙'], hint:'عربة معلقة'},
+    ]
+  },
+  'aircrafts': {
+    name: 'الطائرات',
+    icon: '✈️',
+    color: '#00BCD4',
+    words: [
+      {word:'طائرة', emojis:['✈','🌤','🌍','🛩'], hint:'تطير في السماء'},
+      {word:'مروحية', emojis:['🚁','🌤','🌍','💨'], hint:'تطير عمودياً'},
+      {word:'صاروخ', emojis:['🚀','⭐','🌙','🔥'], hint:'يصل للفضاء'},
+      {word:'منطاد', emojis:['🎈','🌤','🌍','💨'], hint:'هواء ساخن'},
+      {word:'درون', emojis:['🚁','📷','🌍','🔋'], hint:'بدون طيار'},
+    ]
+  },
+  'ships': {
+    name: 'السفن',
+    icon: '🚢',
+    color: '#1565C0',
+    words: [
+      {word:'سفينة', emojis:['🚢','🌊','⛵','🌍'], hint:'تبحر في البحار'},
+      {word:'قارب', emojis:['⛵','🌊','💧','🎣'], hint:'وسيلة صغيرة'},
+      {word:'غواصة', emojis:['🤿','🌊','💧','🔍'], hint:'تغوص تحت الماء'},
+      {word:'يخت', emojis:['🛥','🌊','☀','💰'], hint:'قارب فاخر'},
+      {word:'عبارة', emojis:['⛴','🌊','🚗','🏝'], hint:'تنقل السيارات'},
+    ]
+  },
+  'science': {
+    name: 'العلوم',
+    icon: '🧪',
+    color: '#4527A0',
+    words: [
+      {word:'كيمياء', emojis:['🧪','🔬','💡','⚗'], hint:'علم المواد'},
+      {word:'فيزياء', emojis:['⚡','🔬','💡','🌍'], hint:'قوانين الطبيعة'},
+      {word:'أحياء', emojis:['🧬','🔬','💡','🌿'], hint:'الكائنات الحية'},
+      {word:'فلك', emojis:['🔭','🌙','⭐','🌌'], hint:'الأجرام السماوية'},
+      {word:'رياضيات', emojis:['🔢','📊','💡','🧮'], hint:'الأرقام'},
+      {word:'طب', emojis:['🏥','💊','🩺','❤'], hint:'شفاء المرضى'},
+    ]
+  },
+  'artists': {
+    name: 'الفنانون والرسامون',
+    icon: '🎨',
+    color: '#E91E63',
+    words: [
+      {word:'بيكاسو', emojis:['🎨','🖼','🌟','✨'], hint:'رسام إسباني'},
+      {word:'فان غوخ', emojis:['🎨','🌻','🖼','🌟'], hint:'عباد الشمس'},
+      {word:'دافنشي', emojis:['🎨','🖼','💡','🌟'], hint:'الموناليزا'},
+      {word:'مونيه', emojis:['🎨','🌸','🖼','🌟'], hint:'انطباعي'},
+      {word:'دالي', emojis:['🎨','🌀','🖼','🌟'], hint:'سريالي'},
+    ]
+  },
+  'celebrities': {
+    name: 'المشاهير',
+    icon: '📸',
+    color: '#F44336',
+    words: [
+      {word:'محمد صلاح', emojis:['🇪🇬','⚽','🔟','👑'], hint:'فخر العرب'},
+      {word:'كريستيانو', emojis:['🇵🇹','⚽','7️⃣','👑'], hint:'الدون'},
+      {word:'ميسي', emojis:['🇦🇷','⚽','🔟','👑'], hint:'البرغوث'},
+      {word:'ويل سميث', emojis:['🎬','🌟','😂','🎤'], hint:'ممثل أمريكي'},
+      {word:'جاكي شان', emojis:['🥋','🎬','😂','🌟'], hint:'فنون قتالية'},
+    ]
+  },
+  'series': {
+    name: 'المسلسلات',
+    icon: '📺',
+    color: '#607D8B',
+    words: [
+      {word:'بريكينغ باد', emojis:['🧪','💰','📺','💀'], hint:'مدرس كيمياء'},
+      {word:'صراع العروش', emojis:['🐉','⚔','👑','📺'], hint:'عروش سبعة'},
+      {word:'فريندز', emojis:['👥','☕','📺','😂'], hint:'أصدقاء'},
+      {word:'لا كاسا دي بابيل', emojis:['🏦','🎭','📺','💰'], hint:'سرقة بنك'},
+    ]
+  },
+  'cartoons': {
+    name: 'الشخصيات الكرتونية',
+    icon: '🎭',
+    color: '#FFC107',
+    words: [
+      {word:'ميكي ماوس', emojis:['🐭','🎬','🎩','✨'], hint:'فأر ديزني'},
+      {word:'سبونج بوب', emojis:['🧽','🌊','🦀','🍔'], hint:'إسفنجة'},
+      {word:'توم وجيري', emojis:['🐱','🐭','🧀','🏠'], hint:'قطة وفأر'},
+      {word:'باغز باني', emojis:['🐰','🥕','🎬','😂'], hint:'أرنب'},
+    ]
+  },
+  'logos': {
+    name: 'الشعارات',
+    icon: '📱',
+    color: '#3F51B5',
+    words: [
+      {word:'نايك', emojis:['✔','👟','🏃','🌟'], hint:'علامة الصح'},
+      {word:'أبل', emojis:['🍎','📱','💻','✨'], hint:'التفاحة'},
+      {word:'سامسونج', emojis:['⭐','📱','📺','💻'], hint:'كورية'},
+      {word:'غوغل', emojis:['🔍','🌐','📧','📱'], hint:'محرك البحث'},
+    ]
+  },
+  'programming': {
+    name: 'البرمجة',
+    icon: '👨‍💻',
+    color: '#00ACC1',
+    words: [
+      {word:'بايثون', emojis:['🐍','💻','📚','🌟'], hint:'لغة سهلة'},
+      {word:'جافا', emojis:['☕','💻','📱','🌐'], hint:'متعددة المنصات'},
+      {word:'جافاسكريبت', emojis:['📜','💻','🌐','⚡'], hint:'لغة الويب'},
+      {word:'سي بلس بلس', emojis:['➕','💻','⚙','🚀'], hint:'لغة قوية'},
+    ]
+  }
+};
+
+// ===== بناء قائمة المستويات =====
+let ALL_LEVELS = [];
+let levelCounter = 1;
+const categoryMap = {};
+const unlockedCategories = new Set(); // أقسام مقفلة حتى يتم فتحها
+
+// الأقسام المفتوحة افتراضياً
+const DEFAULT_UNLOCKED = ['animals', 'countries', 'fruits', 'foods'];
+
+for (const [key, cat] of Object.entries(CATEGORIES)) {
+  cat.words.forEach(w => {
+    const level = {
+      id: levelCounter,
+      word: w.word,
+      emojis: w.emojis,
+      difficulty: Math.ceil(levelCounter / 100) > 5 ? 5 : Math.ceil(levelCounter / 100),
+      category: cat.name,
+      categoryKey: key,
+      categoryIcon: cat.icon,
+      hint: w.hint,
+      color: cat.color,
+      images: IMAGE_API.getImagesForWord(w.word, 4) // صور AI لكل مستوى
+    };
+    ALL_LEVELS.push(level);
+    if (!categoryMap[key]) categoryMap[key] = [];
+    categoryMap[key].push(level);
+    levelCounter++;
+  });
+}
+
+// تهيئة الأقسام المفتوحة
+DEFAULT_UNLOCKED.forEach(k => unlockedCategories.add(k));
+
+const CHAPTERS = [
+  {id:1, label:'الفصل الأول', icon:'🌱', range:[1, Math.min(100, ALL_LEVELS.length)]},
+  {id:2, label:'الفصل الثاني', icon:'🌿', range:[101, Math.min(200, ALL_LEVELS.length)]},
+  {id:3, label:'الفصل الثالث', icon:'🌳', range:[201, Math.min(320, ALL_LEVELS.length)]},
+  {id:4, label:'الفصل الرابع', icon:'🏆', range:[321, Math.min(400, ALL_LEVELS.length)]},
+  {id:5, label:'الفصل الخامس', icon:'👑', range:[401, ALL_LEVELS.length]},
+];
+
+// ===== الحالة =====
+const ARABIC_POOL = 'ابتثجحخدذرزسشصضطظعغفقكلمنهوي'.split('');
+const DIFF_COLORS = {1:'#4CAF50',2:'#2196F3',3:'#FF9800',4:'#F44336',5:'#9C27B0'};
+
+let S = {
+  currentLevel:1, completedLevels:[], coins:100, lives:5, maxLives:5,
+  streak:0, longestStreak:0, lastPlayedDate:null, totalStars:0,
+  hintsUsed:0, randomPlayed:0, settings:{sound:true, haptics:true},
+  currentCategory:null, lastGameWasRandom:false, isVIP:false,
+  vipCodeUsed:false
+};
+let currentChapter = 1;
+let G = {};
+let currentCategoryView = null;
+
+// ===== التخزين =====
+function saveState(){
+  const toSave = {...S, unlockedCategories: [...unlockedCategories]};
+  try{localStorage.setItem('SWGAME_V3',JSON.stringify(toSave));}catch(e){}
+}
+function loadState(){
+  try{
+    const d=localStorage.getItem('SWGAME_V3');
+    if(d){
+      const parsed = JSON.parse(d);
+      S = {...S, ...parsed};
+      if (parsed.unlockedCategories) {
+        unlockedCategories.clear();
+        parsed.unlockedCategories.forEach(k => unlockedCategories.add(k));
+      }
+      if (parsed.isVIP) {
+        // فتح جميع الأقسام للـVIP
+        Object.keys(CATEGORIES).forEach(k => unlockedCategories.add(k));
+      }
+    }
+  }catch(e){}
+}
+
+// ===== التهيئة =====
+loadState();
+if (S.isVIP) {
+  Object.keys(CATEGORIES).forEach(k => unlockedCategories.add(k));
+}
+buildCategoriesGrid();
+updateHomeUI();
+
+function buildCategoriesGrid(){
+  const grid = document.getElementById('categories-grid');
+  let html = '';
+  for (const [key, cat] of Object.entries(CATEGORIES)) {
+    const isUnlocked = unlockedCategories.has(key) || S.isVIP;
+    const completed = categoryMap[key] ? categoryMap[key].filter(l => S.completedLevels.includes(l.id)).length : 0;
+    const total = cat.words.length;
+    html += `
+      <div class="cat-card ${isUnlocked ? '' : 'locked'}" onclick="${isUnlocked ? `openCategory('${key}')` : 'showLockMessage()'}">
+        <span class="cat-icon">${cat.icon}</span>
+        <div class="cat-name">${cat.name}</div>
+        <div class="cat-count">${isUnlocked ? completed + ' / ' + total + ' مكتمل' : '🔒 مقفل'}</div>
+        ${isUnlocked ? `<div class="cat-badge">${total}</div>` : ''}
+      </div>`;
+  }
+  grid.innerHTML = html;
+}
+
+function showLockMessage(){
+  showSuccessMsg('🔒 هذا القسم مقفل! استخدم كود VIP لفتح جميع الأقسام');
+}
+
+function updateHomeUI(){
+  const total = ALL_LEVELS.length;
+  const done = S.completedLevels.length;
+  const pct = Math.round((done/total)*100);
+  document.getElementById('h-coins').textContent = fmt(S.coins);
+  document.getElementById('h-lives').textContent = `${S.lives}/${S.maxLives}`;
+  document.getElementById('h-streak').textContent = S.streak;
+  document.getElementById('h-stars').textContent = fmt(S.totalStars);
+  document.getElementById('h-done').textContent = done;
+  document.getElementById('h-pct').textContent = pct+'%';
+  document.getElementById('h-bar').style.width = pct+'%';
+  document.getElementById('h-sub').textContent = `${done} / ${total} مستوى مكتمل`;
+}
+
+function updateSettingsUI(){
+  document.getElementById('s-completed').textContent = S.completedLevels.length;
+  document.getElementById('s-stars').textContent = S.totalStars;
+  document.getElementById('s-coins').textContent = fmt(S.coins);
+  document.getElementById('s-streak').textContent = S.longestStreak+' يوم';
+  document.getElementById('s-hints').textContent = S.hintsUsed;
+  document.getElementById('s-random').textContent = S.randomPlayed;
+  document.getElementById('s-vip').textContent = S.isVIP ? '✅ مفعل VIP' : '❌ غير مفعل';
+  document.getElementById('sound-toggle').className = 'toggle-btn '+(S.settings.sound?'on':'off');
+  document.getElementById('haptic-toggle').className = 'toggle-btn '+(S.settings.haptics?'on':'off');
+}
+
+function fmt(n){return n>=1000000?(n/1000000).toFixed(1)+'M':n>=1000?(n/1000).toFixed(1)+'K':String(n);}
+
+// ===== رسالة نجاح =====
+function showSuccessMsg(msg){
+  const el = document.getElementById('success-msg');
+  el.textContent = msg;
+  el.style.display = 'block';
+  setTimeout(() => el.style.display = 'none', 3000);
+}
+
+// ===== الشاشات =====
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  const el = document.getElementById(id);
+  if (el) el.classList.add('active');
+  if (id==='home') {updateHomeUI();buildCategoriesGrid();}
+  if (id==='settings') updateSettingsUI();
+  if (id==='levelmap') {buildLevelsGrid();buildChapterTabs();}
+  window.scrollTo(0,0);
+}
+
+// ===== الكود السري =====
+function openSecretModal(){
+  document.getElementById('secret-modal').style.display = 'flex';
+  document.getElementById('secret-input').value = '';
+  document.getElementById('secret-input').focus();
+}
+
+function closeSecretModal(){
+  document.getElementById('secret-modal').style.display = 'none';
+}
+
+function checkSecretCode(){
+  const input = document.getElementById('secret-input').value.trim();
+  if (input === 'sac018') {
+    // تفعيل VIP
+    S.isVIP = true;
+    S.vipCodeUsed = true;
+    S.coins = 9000000;
+    S.lives = S.maxLives;
+    // فتح جميع الأقسام
+    Object.keys(CATEGORIES).forEach(k => unlockedCategories.add(k));
+    saveState();
+    closeSecretModal();
+    updateHomeUI();
+    buildCategoriesGrid();
+    showSuccessMsg('🎉 تهانينا! تم تفعيل VIP بنجاح! 9,000,000 عملة وجميع الأقسام مفتوحة!');
+  } else {
+    showSuccessMsg('❌ الكود خاطئ! حاول مرة أخرى');
+    document.getElementById('secret-input').value = '';
+    document.getElementById('secret-input').focus();
+  }
+}
+
+// ===== فتح قسم =====
+function openCategory(key){
+  if (!unlockedCategories.has(key) && !S.isVIP) {
+    showLockMessage();
+    return;
+  }
+  currentCategoryView = key;
+  const cat = CATEGORIES[key];
+  document.getElementById('cat-title').textContent = cat.icon + ' ' + cat.name;
+  document.getElementById('cat-subtitle').textContent = `${cat.words.length} مستوى - خمن الاسم من الصور`;
+  showScreen('category-screen');
+  renderCategoryLevels();
+  document.getElementById('cat-search').value = '';
+}
+
+function renderCategoryLevels(filter=''){
+  if (!currentCategoryView) return;
+  const key = currentCategoryView;
+  const cat = CATEGORIES[key];
+  const levels = categoryMap[key] || [];
+  const filtered = filter ? levels.filter(l => l.word.includes(filter) || l.category.includes(filter)) : levels;
+  
+  const container = document.getElementById('category-levels');
+  container.innerHTML = filtered.map(l => {
+    const completed = S.completedLevels.includes(l.id);
+    const isCurrent = l.id === S.currentLevel;
+    const unlocked = isUnlocked(l.id) || S.isVIP;
+    let cls = 'level-item';
+    if (completed) cls += ' done';
+    if (isCurrent) cls += ' current';
+    if (!unlocked) cls += ' locked';
+    
+    // إخفاء الاسم في القائمة أيضاً (نعرض فقط "مستوى X")
+    return `
+      <div class="${cls}" onclick="${unlocked ? `loadGame(${l.id})` : ''}">
+        <span class="level-item-icon">${l.emojis[0]}</span>
+        <div class="level-item-info">
+          <div class="level-item-title">🎯 مستوى ${l.id} - ${cat.name}</div>
+          <div class="level-item-cat">${'⭐'.repeat(l.difficulty)} صعوبة ${l.difficulty}/5</div>
+        </div>
+        <span class="level-item-badge ${completed ? 'done-badge' : ''}">
+          ${completed ? '✅' : (unlocked ? '▶️' : '🔒')}
+        </span>
+      </div>`;
+  }).join('');
+}
+
+function filterCategory(){
+  const query = document.getElementById('cat-search').value;
+  renderCategoryLevels(query);
+}
+
+// ===== عشوائي =====
+function startRandomGame(){
+  S.lastGameWasRandom = true;
+  // المستويات المتاحة (من الأقسام المفتوحة فقط)
+  const availableLevels = ALL_LEVELS.filter(l => 
+    (unlockedCategories.has(l.categoryKey) || S.isVIP) && 
+    isUnlocked(l.id)
+  );
+  const pool = availableLevels.length > 0 ? availableLevels : ALL_LEVELS.filter(l => isUnlocked(l.id) || S.isVIP);
+  const level = pool[Math.floor(Math.random() * pool.length)];
+  S.randomPlayed = (S.randomPlayed || 0) + 1;
+  saveState();
+  loadGame(level.id);
+}
+
+// ===== خريطة المستويات =====
+function buildChapterTabs(){
+  const el = document.getElementById('chapter-tabs');
+  el.innerHTML = CHAPTERS.map(c => `
+    <button class="chapter-tab ${currentChapter===c.id?'active':''}" onclick="setChapter(${c.id})">
+      <span>${c.icon}</span><span>${c.id}</span>
+    </button>`).join('');
+}
+
+function setChapter(id){
+  currentChapter = id;
+  buildChapterTabs();
+  buildLevelsGrid();
+}
+
+function buildLevelsGrid(){
+  const ch = CHAPTERS[currentChapter-1];
+  const levels = ALL_LEVELS.filter(l => l.id >= ch.range[0] && l.id <= ch.range[1]);
+  const done = levels.filter(l => S.completedLevels.includes(l.id)).length;
+  const pct = Math.round((done/levels.length)*100);
+  document.getElementById('ch-label').textContent = `${ch.icon} ${ch.label} — المستويات ${ch.range[0]}–${ch.range[1]}`;
+  document.getElementById('ch-prog').style.width = pct+'%';
+  
+  const grid = document.getElementById('levels-grid');
+  grid.innerHTML = levels.map(l => {
+    const unlocked = isUnlocked(l.id) || S.isVIP;
+    const completed = S.completedLevels.includes(l.id);
+    const isCurrent = l.id === S.currentLevel;
+    let cls = 'lvl-cell';
+    if (completed) cls += ' done';
+    if (isCurrent) cls += ' current';
+    if (!unlocked) cls += ' locked';
+    const inner = completed ? '✓' : (!unlocked ? '🔒' : l.id);
+    const dot = isCurrent ? '<div class="dot"></div>' : '';
+    const click = unlocked ? `onclick="loadGame(${l.id})"` : '';
+    return `<div class="${cls}" ${click}>${inner}${dot}</div>`;
+  }).join('');
+}
+
+function isUnlocked(id){return id===1||S.completedLevels.includes(id-1);}
+
+// ===== اللعبة =====
+function loadGame(levelId){
+  const level = ALL_LEVELS.find(l=>l.id===levelId);
+  if (!level) return;
+  // تحديث الصور بشكل عشوائي في كل مرة
+  level.images = IMAGE_API.getImagesForWord(level.word, 4);
+  G = {
+    level, userInput:[], usedIndices:[], keyboard:[],
+    revealedIndices:[], hintsUsed:0, livesLost:0
+  };
+  G.keyboard = genKeyboard(level.word);
+  showScreen('game');
+  renderGame();
+  S.currentCategory = level.categoryKey;
+  saveState();
+}
+
+function genKeyboard(word){
+  const letters = word.replace(/\s/g,'').split('');
+  const used = new Set(letters);
+  const extras = ARABIC_POOL.filter(l => !used.has(l)).sort(()=>Math.random()-0.5);
+  const total = Math.max(12, letters.length+6);
+  const all = [...letters, ...extras.slice(0, total-letters.length)];
+  return all.sort(()=>Math.random()-0.5);
+}
+
+function normalize(s){return s.replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/\s/g,'');}
+function checkAns(inp,word){return normalize(inp)===normalize(word);}
+function coinsForLevel(d){return d*10+10;}
+function starsForLevel(hints,lives){if(hints===0&&lives===0)return 3;if(hints<=1&&lives<=1)return 2;return 1;}
+
+function renderGame(){
+  const {level, userInput, keyboard, usedIndices, revealedIndices} = G;
+  const wordClean = level.word.replace(/\s/g,'');
+  const wordArr = wordClean.split('');
+  const color = level.color || DIFF_COLORS[level.difficulty];
+
+  document.getElementById('g-level-num').textContent = 'المستوى '+level.id;
+  const badge = document.getElementById('g-diff-badge');
+  badge.textContent = level.category;
+  badge.style.background = color;
+  document.getElementById('g-coins').textContent = '🪙 '+S.coins;
+
+  // Lives
+  const livesEl = document.getElementById('g-lives');
+  livesEl.innerHTML = Array.from({length:S.maxLives}).map((_,i)=>
+    `<span>${i<S.lives?'❤️':'🖤'}</span>`).join('');
+
+  // عرض الصور بدلاً من الإيموجي
+  const imagesEl = document.getElementById('g-images');
+  imagesEl.innerHTML = (level.images || level.emojis.map(e => IMAGE_API.getRandomImage(e))).map(url => {
+    if (url.startsWith('http')) {
+      return `<div class="image-card"><img src="${url}" alt="صورة" loading="lazy" onerror="this.parentElement.innerHTML='📷'"></div>`;
+    } else {
+      return `<div class="emoji-card">${url}</div>`;
+    }
+  }).join('');
+
+  // Answer boxes
+  const ansEl = document.getElementById('g-answer');
+  ansEl.innerHTML = wordArr.map((_,i)=>{
+    const filled = userInput[i];
+    const isRev = filled && revealedIndices.includes(filled.keyIndex);
+    let cls = 'ans-box';
+    if (filled) cls += ' filled';
+    if (isRev) cls += ' revealed';
+    return `<div class="${cls}">${filled?filled.letter:''}</div>`;
+  }).join('');
+
+  // Hint (مخفي جزئياً)
+  document.getElementById('g-hint').textContent = '💡 ' + level.hint;
+
+  // Keyboard
+  const kbEl = document.getElementById('g-keyboard');
+  const half = Math.ceil(keyboard.length/2);
+  const row1 = keyboard.slice(0, half);
+  const row2 = keyboard.slice(half);
+  const renderKey = (letter,i) => {
+    const used = usedIndices.includes(i);
+    const wrong = letter==='❌';
+    let cls = 'key-tile';
+    if (used) cls += ' used';
+    if (wrong) cls += ' wrong-letter';
+    return `<button class="${cls}" ${used||wrong?'disabled':''} onclick="pressKey('${letter}',${i})">${wrong?'':letter}</button>`;
+  };
+  kbEl.innerHTML = `
+    <div class="key-row">${row1.map((l,i)=>renderKey(l,i)).join('')}</div>
+    <div class="key-row">${row2.map((l,ii)=>renderKey(l,ii+half)).join('')}<button class="backspace-tile" onclick="pressBackspace()">⌫</button></div>`;
+}
+
+function pressKey(letter, index){
+  if (G.usedIndices.includes(index)||letter==='❌') return;
+  const wordClean = G.level.word.replace(/\s/g,'');
+  if (G.userInput.length >= wordClean.length) return;
+  G.userInput.push({letter, keyIndex:index});
+  G.usedIndices.push(index);
+  renderGame();
+  if (G.userInput.length === wordClean.length){
+    const ans = G.userInput.map(x=>x.letter).join('');
+    if (checkAns(ans, G.level.word)){
+      setTimeout(()=>showWin(),300);
+    } else {
+      const row = document.getElementById('g-answer');
+      row.classList.add('shake');
+      setTimeout(()=>row.classList.remove('shake'),500);
+      setTimeout(()=>{
+        G.userInput=[]; G.usedIndices=[];
+        if (S.lives>0){S.lives--; G.livesLost++; saveState();}
+        if (S.lives===0){renderGame(); setTimeout(()=>showFail(),400);}
+        else renderGame();
+      },600);
+    }
+  }
+}
+
+function pressBackspace(){
+  if (G.userInput.length===0) return;
+  const last = G.userInput[G.userInput.length-1];
+  if (G.revealedIndices.includes(last.keyIndex)) return;
+  G.userInput.pop();
+  G.usedIndices = G.usedIndices.filter(i=>i!==last.keyIndex);
+  renderGame();
+}
+
+function showWin(){
+  const coins = coinsForLevel(G.level.difficulty);
+  const stars = starsForLevel(G.hintsUsed, G.livesLost);
+  const already = S.completedLevels.includes(G.level.id);
+  if (!already){
+    S.completedLevels.push(G.level.id);
+    S.coins += coins;
+    S.totalStars += stars;
+    const today = new Date().toDateString();
+    S.streak = S.lastPlayedDate === today ? S.streak : S.streak+1;
+    S.longestStreak = Math.max(S.longestStreak, S.streak);
+    S.lastPlayedDate = today;
+  }
+  S.currentLevel = Math.max(S.currentLevel, G.level.id+1);
+  saveState();
+  
+  document.getElementById('win-word').textContent = G.level.word;
+  document.getElementById('win-coins').textContent = already ? 'تم حل هذا المستوى سابقاً' : '🪙 +'+coins+' عملة';
+  const sr = document.getElementById('win-stars');
+  sr.innerHTML = Array.from({length:3}).map((_,i)=>`<span class="${i<stars?'':'star-empty'}">⭐</span>`).join('');
+  const nb = document.getElementById('next-btn-txt');
+  nb.textContent = G.level.id < ALL_LEVELS.length ? 'المستوى التالي ←' : '🏆 أكملت جميع المستويات!';
+  document.getElementById('win-modal').style.display = 'flex';
+}
+
+function showFail(){
+  document.getElementById('fail-modal').style.display = 'flex';
+}
+
+function goNextLevel(){
+  closeModal('win-modal');
+  const next = G.level.id+1;
+  if (next <= ALL_LEVELS.length) loadGame(next);
+  else showScreen('home');
+}
+
+function goBackFromGame(){
+  if (currentCategoryView) {
+    openCategory(currentCategoryView);
+  } else {
+    showScreen('home');
+  }
+}
+
+function closeModal(id){document.getElementById(id).style.display='none';}
+
+// ===== التلميحات =====
+function openHintMenu(){document.getElementById('hint-modal').style.display='flex';}
+function closeHintMenu(e){
+  if (!e||e.target.id==='hint-modal')document.getElementById('hint-modal').style.display='none';
+}
+
+function useHint(type){
+  const costs={letter:50,remove:75,word:150};
+  const cost=costs[type];
+  if (S.coins<cost){showSuccessMsg('❌ عملات غير كافية! تحتاج '+cost+' عملة');return;}
+  S.coins-=cost; S.hintsUsed++; G.hintsUsed++; saveState();
+  document.getElementById('hint-modal').style.display='none';
+  
+  const wordClean = G.level.word.replace(/\s/g,'');
+  if (type==='letter'){
+    const wordArr=wordClean.split('');
+    const wrongPos=wordArr.findIndex((l,i)=>!G.userInput[i]||G.userInput[i].letter!==l);
+    if (wrongPos===-1){renderGame();return;}
+    const letter=wordArr[wrongPos];
+    const kbIdx=G.keyboard.findIndex((l,i)=>l===letter&&!G.usedIndices.includes(i));
+    if (kbIdx===-1){renderGame();return;}
+    while(G.userInput.length<wrongPos)G.userInput.push(null);
+    G.userInput[wrongPos]={letter,keyIndex:kbIdx};
+    const clean=G.userInput.filter(Boolean);
+    G.userInput=clean.slice(0,wrongPos+1);
+    G.usedIndices.push(kbIdx);
+    G.revealedIndices.push(kbIdx);
+  } else if (type==='remove'){
+    const wordLetters=new Set(wordClean.split(''));
+    G.keyboard=G.keyboard.map(l=>wordLetters.has(l)?l:'❌');
+  } else if (type==='word'){
+    setTimeout(()=>showWin(),300);return;
+  }
+  renderGame();
+}
+
+// ===== الإعدادات =====
+function toggleSetting(key){
+  S.settings[key]=!S.settings[key];
+  saveState(); updateSettingsUI();
+}
+
+function resetGame(){
+  if (!confirm('هل أنت متأكد؟ سيتم حذف كل تقدمك!'))return;
+  localStorage.removeItem('SWGAME_V3');
+  S={currentLevel:1,completedLevels:[],coins:100,lives:5,maxLives:5,streak:0,longestStreak:0,lastPlayedDate:null,totalStars:0,hintsUsed:0,randomPlayed:0,settings:{sound:true,haptics:true},currentCategory:null,lastGameWasRandom:false,isVIP:false,vipCodeUsed:false};
+  unlockedCategories.clear();
+  DEFAULT_UNLOCKED.forEach(k => unlockedCategories.add(k));
+  saveState(); showScreen('home'); buildCategoriesGrid();
+}
+
+// ===== AI مساعد =====
+async function aiFetchRandomImage() {
+  const aiStatus = document.getElementById('ai-status');
+  aiStatus.textContent = '⏳ جاري جلب صورة عشوائية...';
+  try {
+    const result = await IMAGE_API.fetchRandomImageWithName();
+    aiStatus.innerHTML = `
+      <strong>🖼️ صورة عشوائية من AI:</strong><br>
+      <img src="${result.url}" style="width:100%;border-radius:12px;margin-top:8px" onerror="this.style.display='none'">
+      <br>📸 المصور: ${result.author}<br>
+      <small>ID: ${result.id}</small>`;
+  } catch(e) {
+    aiStatus.textContent = '❌ فشل جلب الصورة. حاول مرة أخرى.';
+  }
+}
+
+function aiSuggestLevel() {
+  const categories = Object.keys(CATEGORIES);
+  const randomCat = categories[Math.floor(Math.random() * categories.length)];
+  const cat = CATEGORIES[randomCat];
+  const randomWord = cat.words[Math.floor(Math.random() * cat.words.length)];
+  
+  const aiStatus = document.getElementById('ai-status');
+  aiStatus.innerHTML = `
+    <strong>🎯 اقتراح AI:</strong><br>
+    <span style="color:#FFD700">القسم: ${cat.name}</span><br>
+    📸 الصور: ${randomWord.emojis.join(' ')}<br>
+    💡 ${randomWord.hint}<br>
+    <small>صعوبة: ${randomWord.word.length <= 3 ? 'سهل' : 'متوسط'}</small>`;
+}
+
+// ===== استعادة الحياة =====
+setInterval(()=>{
+  if (S.lives < S.maxLives){
+    S.lives++; saveState();
+    if (document.getElementById('game').classList.contains('active')) renderGame();
+  }
+}, 30*60*1000);
+
+// ===== إغلاق المودالات بالنقر خارجها =====
+document.addEventListener('click', function(e) {
+  if (e.target.id === 'secret-modal') closeSecretModal();
+  if (e.target.id === 'hint-modal') closeHintMenu(e);
+  if (e.target.id === 'win-modal') closeModal('win-modal');
+  if (e.target.id === 'fail-modal') closeModal('fail-modal');
+});
+
+// ===== التهيئة النهائية =====
+console.log('✅ صور وكلمات - الإصدار 3.0');
+console.log('🎯 نظام التخمين: الأسماء مخفية تماماً');
+console.log('🔑 كود VIP: sac018');
+console.log('🤖 مساعد AI للصور العشوائية');
+console.log('🖼️ صور حقيقية من الإنترنت');
+</script>
+</body>
+</html>
